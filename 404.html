@@ -1,0 +1,336 @@
+---
+permalink: /404.html
+---
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#090914">
+<title>SAYLAR | سایلار</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800&display=swap');
+:root{--bg:#090914;--panel:#131326;--panel2:#1b1b34;--purple:#985cff;--pink:#ed55bd;--cyan:#42d9ee;--text:#f7f5ff;--muted:#9997b4;--line:#ffffff13}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 10% 0%,#32154c55,transparent 35%),var(--bg);color:var(--text);font-family:Vazirmatn,sans-serif;min-height:100vh}
+button,input,textarea{font:inherit}button{cursor:pointer;border:0;color:white;background:linear-gradient(120deg,var(--purple),var(--pink));padding:11px 17px;border-radius:13px;font-weight:700}
+input,textarea{width:100%;background:#090914;border:1px solid var(--line);border-radius:12px;padding:12px;color:white;outline:none}
+input:focus,textarea:focus{border-color:var(--purple)}textarea{resize:vertical;min-height:75px}
+header{height:68px;display:flex;align-items:center;justify-content:space-between;padding:0 5%;border-bottom:1px solid var(--line);position:sticky;top:0;background:#090914eF;backdrop-filter:blur(16px);z-index:5}
+.logo{font-size:25px;font-weight:900;letter-spacing:1px;background:linear-gradient(90deg,var(--cyan),var(--purple),var(--pink));background-clip:text;color:transparent}
+.wrap{max-width:1100px;margin:25px auto;padding:0 16px}.hidden{display:none!important}
+.panel{background:linear-gradient(145deg,#19192e,#10101e);border:1px solid var(--line);border-radius:20px;padding:19px;margin-bottom:17px;box-shadow:0 12px 40px #0003}
+h2,h3{margin:0 0 14px}small,.muted{color:var(--muted)}
+.auth{max-width:440px;margin:65px auto}.auth .logo{text-align:center;font-size:38px;margin-bottom:8px}
+.stack{display:grid;gap:11px}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:17px}.tabs button{background:var(--panel2)}.tabs button.active{background:linear-gradient(120deg,var(--purple),var(--pink))}
+.grid{display:grid;grid-template-columns:1fr 310px;gap:18px}.post{margin-bottom:15px}.post-head{display:flex;align-items:center;gap:10px;margin-bottom:12px}.avatar{width:42px;height:42px;border-radius:50%;background:linear-gradient(140deg,var(--purple),var(--cyan));display:grid;place-items:center;font-weight:900;overflow:hidden;flex-shrink:0}.avatar img{width:100%;height:100%;object-fit:cover}
+.media{width:100%;max-height:420px;object-fit:contain;border-radius:14px;background:#080811;margin-top:10px}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.actions button{background:#292541;padding:8px 13px}.storyrow{display:flex;gap:13px;overflow:auto;padding:8px 0}.story{min-width:72px;text-align:center}.story .avatar{width:62px;height:62px;margin:auto;border:2px solid var(--pink)}
+.person{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+#notice{position:fixed;bottom:20px;left:20px;z-index:10;background:#24213b;padding:12px 18px;border-radius:12px;display:none;max-width:90%}
+.msgs{height:340px;overflow:auto;display:flex;flex-direction:column;gap:9px;padding:10px;background:#090914;border-radius:14px;margin:10px 0}
+.bubble{padding:9px 13px;border-radius:14px;background:#282441;max-width:82%;align-self:flex-start;overflow-wrap:anywhere}.mine{align-self:flex-end;background:#633bb0}
+footer{text-align:center;padding:30px;color:var(--muted)}
+@media(max-width:760px){.grid{grid-template-columns:1fr}.wrap{margin:15px auto}header{padding:0 15px}}
+</style>
+</head>
+<body>
+<header>
+ <div class="logo">SAYLAR</div>
+ <div id="userLabel" class="muted">شبکه اجتماعی سایلار</div>
+ <button id="logout" class="hidden">خروج</button>
+</header>
+
+<section id="authView" class="wrap auth">
+ <div class="panel">
+  <div class="logo">SAYLAR</div>
+  <p class="muted" style="text-align:center">دنیای ارتباطات، در یک جا</p>
+  <div class="tabs">
+   <button id="loginTab" class="active">ورود</button>
+   <button id="signupTab">ساخت حساب</button>
+  </div>
+  <div class="stack">
+   <input id="displayName" class="hidden" placeholder="نام نمایشی">
+   <input id="username" placeholder="نام کاربری">
+   <input id="email" type="email" placeholder="ایمیل">
+   <input id="password" type="password" placeholder="رمز عبور">
+   <button id="authSubmit">ورود به سایلار</button>
+  </div>
+  <p class="muted" id="authHint">برای ورود ایمیل و رمز عبورت را وارد کن.</p>
+ </div>
+</section>
+
+<main id="appView" class="wrap hidden">
+ <div class="tabs">
+  <button class="active" data-page="feed">خانه</button>
+  <button data-page="people">کاربران</button>
+  <button data-page="chat">پیام‌ها</button>
+  <button data-page="room">گفت‌وگوی عمومی</button>
+  <button data-page="profile">پروفایل من</button>
+ </div>
+
+ <section id="feedPage">
+  <div class="panel">
+   <h3>استوری‌ها</h3>
+   <div id="stories" class="storyrow"></div>
+   <div class="stack">
+    <input id="storyUrl" placeholder="لینک عکس یا ویدئوی استوری">
+    <input id="storyCaption" placeholder="متن استوری (اختیاری)">
+    <button id="addStory">ثبت استوری ۲۴ ساعته</button>
+   </div>
+  </div>
+  <div class="panel">
+   <h3>پست جدید</h3>
+   <textarea id="postCaption" placeholder="چه چیزی می‌خواهی به اشتراک بگذاری؟"></textarea>
+   <input id="postUrl" placeholder="لینک عکس یا ویدئو (اختیاری)">
+   <button id="addPost" style="margin-top:10px">انتشار پست</button>
+  </div>
+  <div id="feed"></div>
+ </section>
+
+ <section id="peoplePage" class="hidden">
+  <div class="panel">
+   <h3>پیدا کردن کاربران</h3>
+   <input id="peopleSearch" placeholder="نام کاربری را جست‌وجو کن">
+   <div id="peopleList"></div>
+  </div>
+ </section>
+
+ <section id="chatPage" class="hidden">
+  <div class="panel">
+   <h3>پیام خصوصی</h3>
+   <input id="chatSearch" placeholder="نام کاربری شخص موردنظر">
+   <button id="findChat" style="margin-top:9px">پیدا کردن و شروع گفتگو</button>
+   <div id="chatTarget" class="muted" style="margin-top:12px">هنوز گفت‌وگویی انتخاب نشده.</div>
+   <div id="privateMsgs" class="msgs"></div>
+   <div class="row stack">
+    <input id="privateText" placeholder="پیام خود را بنویس...">
+    <button id="sendPrivate">ارسال پیام</button>
+   </div>
+  </div>
+ </section>
+
+ <section id="roomPage" class="hidden">
+  <div class="panel">
+   <h3>اتاق گفت‌وگوی عمومی</h3>
+   <div id="roomMsgs" class="msgs"></div>
+   <input id="roomText" placeholder="پیام عمومی...">
+   <button id="sendRoom" style="margin-top:9px">ارسال</button>
+  </div>
+ </section>
+
+ <section id="profilePage" class="hidden">
+  <div class="panel">
+   <h3>پروفایل من</h3>
+   <input id="myDisplay" placeholder="نام نمایشی">
+   <input id="myBio" placeholder="درباره من">
+   <input id="myAvatar" placeholder="لینک تصویر پروفایل">
+   <button id="saveProfile">ذخیره تغییرات</button>
+   <p id="myUsername" class="muted"></p>
+  </div>
+ </section>
+</main>
+
+<footer>ساخته‌شده با ❤️ توسط امیرحدادی | SAYLAR</footer>
+<div id="notice"></div>
+
+<script>
+const SUPABASE_URL = "https://arfvaanunfcrkvlomajm.supabase.co";
+const SUPABASE_KEY = "sb_publishable_K5zSrQ4gsWS9xOso1qPVUQ_W0_eSF1Z";
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+let me = null, myProfile = null, currentConversation = null;
+let privateChannel = null, roomChannel = null, feedChannel = null;
+let authMode = "login", chatPartner = null;
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const safeUrl = u => {
+ try { const x = new URL(u); return ["https:","http:"].includes(x.protocol) ? x.href : ""; }
+ catch { return ""; }
+};
+function note(t){$("notice").textContent=t;$("notice").style.display="block";setTimeout(()=>$("notice").style.display="none",3500)}
+function showPage(p){
+ document.querySelectorAll("main .tabs button").forEach(b=>b.classList.toggle("active",b.dataset.page===p));
+ ["feed","people","chat","room","profile"].forEach(x=>$(x+"Page").classList.toggle("hidden",x!==p));
+ if(p==="feed") loadFeed();
+ if(p==="people") searchPeople();
+ if(p==="room") loadRoom();
+}
+document.querySelectorAll("[data-page]").forEach(b=>b.onclick=()=>showPage(b.dataset.page));
+
+$("loginTab").onclick=()=>setAuthMode("login");
+$("signupTab").onclick=()=>setAuthMode("signup");
+function setAuthMode(mode){
+ authMode=mode;
+ $("loginTab").classList.toggle("active",mode==="login");
+ $("signupTab").classList.toggle("active",mode==="signup");
+ $("displayName").classList.toggle("hidden",mode!=="signup");
+ $("authSubmit").textContent=mode==="login"?"ورود به سایلار":"ساخت حساب";
+ $("authHint").textContent=mode==="login"?"ایمیل و رمز عبورت را وارد کن.":"نام کاربری، نام نمایشی، ایمیل و رمز عبور را وارد کن.";
+}
+$("authSubmit").onclick=async()=>{
+ const email=$("email").value.trim(), password=$("password").value;
+ if(!email||!password) return note("ایمیل و رمز عبور را وارد کن.");
+ if(authMode==="signup"){
+  const username=$("username").value.trim().replace(/^@/,"").toLowerCase();
+  const display=$("displayName").value.trim()||username;
+  if(!/^[a-z0-9_]{3,24}$/.test(username)) return note("نام کاربری باید ۳ تا ۲۴ حرف انگلیسی، عدد یا _ باشد.");
+  const {data:exists,error:checkErr}=await db.from("profiles").select("id").eq("username",username).maybeSingle();
+  if(checkErr) return note(checkErr.message);
+  if(exists) return note("این نام کاربری قبلاً گرفته شده است.");
+  const {data,error}=await db.auth.signUp({email,password,options:{data:{username,display_name:display}}});
+  if(error) return note(error.message);
+  if(!data.session) return note("حساب ساخته شد. ایمیلت را برای تأیید بررسی کن، سپس وارد شو.");
+  note("حساب ساخته شد.");
+ } else {
+  const {error}=await db.auth.signInWithPassword({email,password});
+  if(error) return note(error.message);
+ }
+};
+$("logout").onclick=async()=>{await db.auth.signOut();location.reload()};
+
+async function loadProfile(){
+ const {data,error}=await db.from("profiles").select("*").eq("id",me.id).single();
+ if(error){note("دریافت پروفایل ناموفق بود: "+error.message);return}
+ myProfile=data;
+ $("userLabel").textContent="@"+data.username;
+ $("myUsername").textContent="@"+data.username;
+ $("myDisplay").value=data.display_name||"";
+ $("myBio").value=data.bio||"";
+ $("myAvatar").value=data.avatar_url||"";
+}
+async function loadFeed(){
+ const {data,error}=await db.from("posts").select("id,user_id,caption,media_url,media_type,created_at,profiles(username,display_name,avatar_url,is_verified)").order("created_at",{ascending:false}).limit(40);
+ if(error){$("feed").textContent=error.message;return}
+ $("feed").innerHTML=(data||[]).map(p=>{
+  const url=safeUrl(p.media_url), prof=p.profiles||{};
+  return `<article class="panel post">
+   <div class="post-head"><div class="avatar">${prof.avatar_url&&safeUrl(prof.avatar_url)?`<img src="${esc(safeUrl(prof.avatar_url))}">`:esc((prof.display_name||prof.username||"?").slice(0,1))}</div>
+   <div><b>${esc(prof.display_name||prof.username||"کاربر")} ${prof.is_verified?'🔵':''}</b><br><small>@${esc(prof.username||"")}</small></div></div>
+   <div>${esc(p.caption||"")}</div>
+   ${url?`<a href="${esc(url)}" target="_blank" rel="noopener"><img class="media" src="${esc(url)}" alt="رسانه پست" onerror="this.style.display='none'"></a>`:""}
+   <div class="actions"><button data-like="${p.id}">❤️ لایک</button><button data-comment="${p.id}">💬 نظر</button>${p.user_id===me.id?`<button data-delete="${p.id}">حذف پست</button>`:""}</div>
+   <div id="comments-${p.id}"></div>
+  </article>`;
+ }).join("")||'<div class="panel">هنوز پستی منتشر نشده است.</div>';
+}
+$("feed").onclick=async e=>{
+ const b=e.target.closest("button");if(!b)return;
+ if(b.dataset.like){
+  const {error}=await db.from("post_likes").upsert({post_id:b.dataset.like,user_id:me.id});
+  if(error) note(error.message); else note("لایک ثبت شد.");
+ }
+ if(b.dataset.comment){
+  const body=prompt("متن دیدگاه:");
+  if(!body?.trim())return;
+  const {error}=await db.from("comments").insert({post_id:b.dataset.comment,user_id:me.id,body:body.trim()});
+  if(error)note(error.message);else note("دیدگاه ثبت شد.");
+ }
+ if(b.dataset.delete){
+  if(!confirm("این پست حذف شود؟"))return;
+  const {error}=await db.from("posts").delete().eq("id",b.dataset.delete);
+  if(error)note(error.message);else loadFeed();
+ }
+};
+$("addPost").onclick=async()=>{
+ const caption=$("postCaption").value.trim(), media=safeUrl($("postUrl").value.trim());
+ const {error}=await db.from("posts").insert({user_id:me.id,caption,media_url:media||null,media_type:media?"image":null});
+ if(error)return note(error.message);
+ $("postCaption").value="";$("postUrl").value="";note("پست منتشر شد.");loadFeed();
+};
+async function loadStories(){
+ const {data,error}=await db.from("stories").select("id,user_id,caption,media_url,profiles(username,display_name,avatar_url)").gt("expires_at",new Date().toISOString()).order("created_at",{ascending:false}).limit(30);
+ if(error)return;
+ $("stories").innerHTML=(data||[]).map(s=>{
+  const p=s.profiles||{},url=safeUrl(s.media_url);
+  return `<div class="story"><div class="avatar">${url?`<img src="${esc(url)}">`: "◉"}</div><small>${esc(p.username||"کاربر")}</small></div>`;
+ }).join("")||'<small>هنوز استوری وجود ندارد.</small>';
+}
+$("addStory").onclick=async()=>{
+ const media=safeUrl($("storyUrl").value.trim());
+ if(!media)return note("لینک معتبر عکس یا ویدئو وارد کن.");
+ const {error}=await db.from("stories").insert({user_id:me.id,caption:$("storyCaption").value.trim(),media_url:media,media_type:"image"});
+ if(error)return note(error.message);
+ $("storyUrl").value="";$("storyCaption").value="";note("استوری ثبت شد.");loadStories();
+};
+async function searchPeople(){
+ const term=$("peopleSearch").value.trim();
+ let q=db.from("profiles").select("id,username,display_name,avatar_url,is_verified").neq("id",me.id).limit(30);
+ if(term)q=q.ilike("username","%"+term+"%");
+ const {data,error}=await q;
+ if(error){$("peopleList").textContent=error.message;return}
+ $("peopleList").innerHTML=(data||[]).map(p=>`<div class="person"><div class="avatar">${p.avatar_url&&safeUrl(p.avatar_url)?`<img src="${esc(safeUrl(p.avatar_url))}">`:esc((p.display_name||p.username||"?").slice(0,1))}</div><div style="flex:1"><b>${esc(p.display_name||p.username)} ${p.is_verified?"🔵":""}</b><br><small>@${esc(p.username)}</small></div><button data-user="${p.id}" data-name="${esc(p.username)}">پیام</button></div>`).join("")||"کاربری پیدا نشد.";
+}
+$("peopleSearch").oninput=searchPeople;
+$("peopleList").onclick=e=>{const b=e.target.closest("[data-user]");if(b){$("chatSearch").value=b.dataset.name;startChat(b.dataset.user)}};
+
+$("findChat").onclick=async()=>{
+ const username=$("chatSearch").value.trim().replace(/^@/,"");
+ if(!username)return note("نام کاربری را وارد کن.");
+ const {data,error}=await db.from("profiles").select("id,username").eq("username",username).maybeSingle();
+ if(error)return note(error.message);
+ if(!data)return note("کاربر پیدا نشد.");
+ if(data.id===me.id)return note("نمی‌توانی به خودت پیام بدهی.");
+ startChat(data.id);
+};
+async function startChat(otherId){
+ const {data:other,error:otherErr}=await db.from("profiles").select("id,username").eq("id",otherId).single();
+ if(otherErr)return note(otherErr.message);
+ chatPartner=other;
+ const {data:found,error}=await db.from("conversations").select("id").or(`and(user_a.eq.${me.id},user_b.eq.${otherId}),and(user_a.eq.${otherId},user_b.eq.${me.id})`).limit(1).maybeSingle();
+ if(error)return note(error.message);
+ if(found) currentConversation=found.id;
+ else{
+  const {data:newConv,error:createErr}=await db.from("conversations").insert({user_a:me.id,user_b:otherId}).select("id").single();
+  if(createErr)return note(createErr.message);
+  currentConversation=newConv.id;
+ }
+ $("chatTarget").textContent="گفت‌وگو با @"+other.username;
+ await loadPrivateMessages();
+ if(privateChannel)await db.removeChannel(privateChannel);
+ privateChannel=db.channel("private-"+currentConversation).on("postgres_changes",{event:"INSERT",schema:"public",table:"messages",filter:"conversation_id=eq."+currentConversation},loadPrivateMessages).subscribe();
+}
+async function loadPrivateMessages(){
+ if(!currentConversation)return;
+ const {data,error}=await db.from("messages").select("*").eq("conversation_id",currentConversation).order("created_at",{ascending:true}).limit(100);
+ if(error){$("privateMsgs").textContent=error.message;return}
+ $("privateMsgs").innerHTML=(data||[]).map(m=>`<div class="bubble ${m.sender_id===me.id?"mine":""}">${esc(m.body)}</div>`).join("");
+ $("privateMsgs").scrollTop=$("privateMsgs").scrollHeight;
+}
+$("sendPrivate").onclick=async()=>{
+ const body=$("privateText").value.trim();
+ if(!body||!currentConversation)return note("ابتدا یک گفت‌وگو انتخاب کن.");
+ const {error}=await db.from("messages").insert({conversation_id:currentConversation,sender_id:me.id,body});
+ if(error)return note(error.message);
+ $("privateText").value="";loadPrivateMessages();
+};
+async function loadRoom(){
+ const {data,error}=await db.from("room_messages").select("id,user_id,body,created_at,profiles(username)").order("created_at",{ascending:true}).limit(100);
+ if(error){$("roomMsgs").textContent=error.message;return}
+ $("roomMsgs").innerHTML=(data||[]).map(m=>`<div class="bubble ${m.user_id===me.id?"mine":""}"><small>@${esc(m.profiles?.username||"کاربر")}</small><br>${esc(m.body)}</div>`).join("");
+ $("roomMsgs").scrollTop=$("roomMsgs").scrollHeight;
+}
+$("sendRoom").onclick=async()=>{
+ const body=$("roomText").value.trim();if(!body)return;
+ const {error}=await db.from("room_messages").insert({user_id:me.id,body});
+ if(error)return note(error.message);
+ $("roomText").value="";loadRoom();
+};
+$("saveProfile").onclick=async()=>{
+ const {error}=await db.from("profiles").update({display_name:$("myDisplay").value.trim(),bio:$("myBio").value.trim(),avatar_url:safeUrl($("myAvatar").value.trim())||null}).eq("id",me.id);
+ if(error)return note(error.message);
+ note("پروفایل ذخیره شد.");loadProfile();
+};
+async function boot(session){
+ me=session.user;
+ $("authView").classList.add("hidden");$("appView").classList.remove("hidden");$("logout").classList.remove("hidden");
+ await loadProfile();await loadStories();await loadFeed();
+ roomChannel=db.channel("room-live").on("postgres_changes",{event:"INSERT",schema:"public",table:"room_messages"},loadRoom).subscribe();
+ feedChannel=db.channel("feed-live").on("postgres_changes",{event:"INSERT",schema:"public",table:"posts"},loadFeed).subscribe();
+}
+db.auth.getSession().then(({data})=>{if(data.session)boot(data.session)});
+db.auth.onAuthStateChange((_event,session)=>{if(session&&!me)boot(session)});
+</script>
+</body>
+</html>
